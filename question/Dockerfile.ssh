@@ -1,0 +1,24 @@
+# Base image with SSH for CTF challenges
+FROM alpine:3.19
+
+# Install OpenSSH and basic utilities
+RUN apk add --no-cache openssh-server bash sudo
+
+# Setup SSH
+RUN ssh-keygen -A && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config
+
+# Create CTF user
+RUN adduser -D -s /bin/bash ctf && \
+    echo "ctf:quicksnatch2026" | chpasswd && \
+    mkdir -p /home/ctf/.ssh && \
+    chmod 700 /home/ctf/.ssh && \
+    chown -R ctf:ctf /home/ctf
+
+# Set working directory
+WORKDIR /home/ctf
+
+# Start SSH daemon
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D"]
